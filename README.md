@@ -1,13 +1,13 @@
 # Bubu & Dudu
 
-A small two-player 3D world for two phones. Bubu is the brown bear, Dudu is the white one.
+A small two-player 3D world for two phones. Bubu is the white bear, Dudu is the brown one.
 Walk around a living room, a little gallery and a garden, and talk to each other when you are close.
 
 No install, no accounts, no build step, no backend, no keys.
 
 ## Play
 
-1. Open the page and tap **Start a room**. You are Bubu.
+1. Open the page and tap **Start a room**. You are Bubu, the white one.
 2. Tap the room pill to copy the link, and send it to your person.
 3. They open it and they are Dudu, in the same room.
 
@@ -15,7 +15,9 @@ Both phones need to be online at the same time. Two players only. Reloading star
 
 ## What is in it
 
-- **The bears.** Built from spheres and cylinders in code. Round body, big round ears, small dark eyes, soft muzzle, short legs. They bob when idle, waddle when they walk, blink, and turn to face the way they are going.
+- **The bears.** Built from spheres and cylinders in code, no models and no textures. The shape does the work: a head about twice the width of the body, dropped straight onto a small round body with no neck, and short stub limbs.
+  Bubu is the white one with black ears, one black eye patch, a pink muzzle and a black bowtie. Dudu is the same shape in brown, with beige cheeks and no bowtie. Both have two small dark eyes and a small nose, and that is the whole face.
+  They bob when idle, waddle when they walk, blink, and turn to face the way they are going. Colours live in one `BEAR_PALETTE` object at the top of the bear builder.
 - **Three connected places.** Living room, gallery through the door at the back, garden through the door on the right. Walk through the openings.
 - **Paintings.** Four of them in the gallery. Walk up close and a caption appears with the title and a line about it.
 - **Proximity voice.** Real WebRTC audio. The other person is at full volume within 3 m, fades out smoothly and is silent by 15 m, and drops to almost nothing when a wall is between you. The gain is a smoothstep curve applied every frame through a Web Audio gain node with a short ramp, so crossing a room does not click.
@@ -48,7 +50,7 @@ from the root of `main`. Nothing else is needed.
 - `game.js` has the world, the bears, the camera, movement, the network and the voice.
 - three.js comes from a CDN through an import map.
 - PeerJS over the free public broker carries the peer connection and the data channel.
-- `window.GAME` is a small debug surface used to test it: move the bears, read the gain.
+- `window.GAME` is a small debug surface used to test it: move the bears, zoom the camera, read the gain.
 
 ## Known limits
 
