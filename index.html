@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f7e9d3">
+<title>Bubu &amp; Dudu</title>
+<style>
+  :root{
+    --cream:#fbf3e6; --ink:#3b2f28; --ink-soft:#6d5c50;
+    --brown:#a5714a; --brown-deep:#7d5335; --white-bear:#f4efe6;
+    --accent:#e08a5f; --green:#7fae62; --panel:rgba(255,252,246,.92);
+    --shadow:0 6px 22px rgba(70,45,25,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#cfe6f2;color:var(--ink);
+    font-family:ui-rounded,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+  /* ---------- join screen ---------- */
+  #join{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+    padding:22px;background:radial-gradient(120% 90% at 50% 0%,#fdf6ea 0%,#f3e2c8 55%,#e9d3b3 100%)}
+  #join.hidden{display:none}
+  .card{width:100%;max-width:390px;background:var(--panel);border-radius:26px;padding:22px 20px 20px;
+    box-shadow:var(--shadow);border:1px solid rgba(165,113,74,.16)}
+  .bears{display:flex;justify-content:center;gap:10px;margin:2px 0 10px}
+  .beardot{width:46px;height:46px;border-radius:50%;position:relative;box-shadow:inset 0 -6px 12px rgba(0,0,0,.10)}
+  .beardot.b{background:radial-gradient(circle at 34% 28%,#c08a5e,#9b6a44 70%)}
+  .beardot.d{background:radial-gradient(circle at 34% 28%,#ffffff,#efe7da 72%)}
+  .beardot::before,.beardot::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;top:-4px;background:inherit}
+  .beardot::before{left:-2px}.beardot::after{right:-2px}
+  h1{margin:0 0 4px;font-size:26px;letter-spacing:.2px;text-align:center}
+  .sub{margin:0 0 16px;text-align:center;color:var(--ink-soft);font-size:13.5px;line-height:1.45}
+  .label{font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--ink-soft);margin:0 0 6px}
+  input[type=text]{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(123,88,60,.24);
+    background:#fffdf9;font-size:16px;color:var(--ink);outline:none;font-family:inherit}
+  input[type=text]:focus{border-color:var(--accent)}
+  .btn{display:block;width:100%;padding:14px 16px;border-radius:16px;border:0;font-size:16px;font-weight:650;
+    font-family:inherit;color:#fff;background:linear-gradient(180deg,#c98a5c,#a86c42);box-shadow:0 4px 12px rgba(150,95,55,.28);
+    cursor:pointer;transition:transform .08s ease}
+  .btn:active{transform:scale(.985)}
+  .btn.ghost{background:#fff;color:var(--brown-deep);border:1.5px solid rgba(165,113,74,.35);box-shadow:none}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .row input{flex:1;text-transform:uppercase;letter-spacing:3px;text-align:center;font-weight:700}
+  .row .btn{width:auto;padding:12px 18px;white-space:nowrap}
+  .divider{display:flex;align-items:center;gap:10px;margin:16px 0 10px;color:var(--ink-soft);font-size:12px}
+  .divider::before,.divider::after{content:"";height:1px;background:rgba(123,88,60,.2);flex:1}
+  #joinStatus{margin-top:12px;font-size:13px;color:var(--ink-soft);text-align:center;min-height:18px;line-height:1.4}
+  .tiny{margin-top:14px;font-size:11.5px;color:#8a776a;text-align:center;line-height:1.45}
+
+  /* ---------- hud ---------- */
+  #hud{position:fixed;inset:0;z-index:20;pointer-events:none;display:none}
+  #hud.on{display:block}
+  .pill{pointer-events:auto;background:var(--panel);border-radius:999px;box-shadow:var(--shadow);
+    display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:13px;font-weight:600}
+  #topbar{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #roomPill{letter-spacing:1px}
+  #roomPill b{font-size:15px;letter-spacing:2.5px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#d9b18f;flex:none}
+  .dot.live{background:#69b76a;box-shadow:0 0 0 3px rgba(105,183,106,.22)}
+  #micBtn{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:0;background:var(--panel);
+    box-shadow:var(--shadow);font-size:19px;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+  #micBtn.off{background:#f6d9d1;color:#a34a34}
+
+  /* proximity meter */
+  #prox{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:64px;pointer-events:none;
+    background:var(--panel);border-radius:18px;box-shadow:var(--shadow);padding:9px 8px 8px;text-align:center}
+  #prox .cap{font-size:9px;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-soft);line-height:1.2}
+  #prox .track{position:relative;width:12px;height:86px;margin:6px auto 5px;background:#e7dbcb;border-radius:8px;overflow:hidden}
+  #proxFill{position:absolute;left:0;right:0;bottom:0;height:0%;border-radius:8px;
+    background:linear-gradient(180deg,#8fc472,#e0b25f);transition:height .07s linear}
+  #proxDb{font-size:10px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  #gainVal{font-size:9px;color:var(--ink-soft);font-variant-numeric:tabular-nums;margin-top:1px}
+
+  /* chat */
+  #chatWrap{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+    width:min(60%,330px);display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  #chatLog{pointer-events:none;display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:100%;
+    align-self:stretch}
+  #chatLog .m{background:rgba(255,252,246,.92);border-radius:12px 12px 12px 4px;padding:5px 9px;font-size:12.5px;
+    box-shadow:0 2px 8px rgba(70,45,25,.12);max-width:100%;word-break:break-word;animation:pop .18s ease}
+  #chatLog .m.me{background:rgba(224,138,95,.94);color:#fff;border-radius:12px 12px 4px 12px;align-self:flex-end}
+  @keyframes pop{from{transform:translateY(4px);opacity:0}to{transform:none;opacity:1}}
+  #chatBar{pointer-events:auto;display:flex;gap:6px;width:100%}
+  #chatInput{flex:1;padding:11px 14px;border-radius:14px;border:1.5px solid rgba(123,88,60,.2);
+    background:rgba(255,253,249,.96);font-size:16px;font-family:inherit;outline:none;color:var(--ink)}
+  #chatSend{width:48px;border-radius:14px;border:0;background:linear-gradient(180deg,#c98a5c,#a86c42);color:#fff;
+    font-size:17px;cursor:pointer;font-family:inherit}
+
+  /* joystick */
+  #joy{position:absolute;left:0;bottom:0;width:44%;height:46%;pointer-events:auto;touch-action:none}
+  #joyBase{position:absolute;width:112px;height:112px;border-radius:50%;border:2px solid rgba(255,255,255,.55);
+    background:rgba(255,252,246,.26);left:26px;bottom:calc(96px + env(safe-area-inset-bottom));opacity:.85;
+    transition:opacity .2s}
+  #joyKnob{position:absolute;width:54px;height:54px;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 36% 30%,#fffdf8,#e6d4bd);box-shadow:0 4px 12px rgba(70,45,25,.28)}
+
+  /* caption + banner */
+  #caption{position:absolute;left:12px;right:12px;top:calc(66px + env(safe-area-inset-top));pointer-events:none;
+    background:rgba(255,252,246,.95);border-radius:16px;box-shadow:var(--shadow);padding:11px 14px;
+    opacity:0;transform:translateY(-6px);transition:opacity .22s,transform .22s;border-left:4px solid var(--accent)}
+  #caption.on{opacity:1;transform:none}
+  #capTitle{font-size:14px;font-weight:700;margin:0 0 3px}
+  #capText{font-size:12.5px;color:var(--ink-soft);line-height:1.42;margin:0}
+  #banner{position:absolute;left:12px;right:12px;bottom:calc(126px + env(safe-area-inset-bottom));pointer-events:none;
+    background:#fff3ee;border:1.5px solid #e8b6a6;color:#8c3f2c;border-radius:14px;padding:10px 12px;font-size:12.5px;
+    line-height:1.4;box-shadow:var(--shadow);display:none}
+  #banner.on{display:block}
+  #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(178px + env(safe-area-inset-bottom));
+    background:rgba(59,47,40,.72);color:#fff;font-size:11.5px;padding:6px 12px;border-radius:999px;
+    pointer-events:none;opacity:0;transition:opacity .4s}
+  #hint.on{opacity:1}
+  #loading{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#f7e9d3;color:#7d5335;
+    font-size:14px;font-weight:600}
+  #loading.hidden{display:none}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="join">
+  <div class="card">
+    <div class="bears"><div class="beardot b"></div><div class="beardot d"></div></div>
+    <h1>Bubu &amp; Dudu</h1>
+    <p class="sub">Two bears, one little world. Walk around together, look at paintings, sit in the garden. Talk when you are close.</p>
+
+    <p class="label">your name</p>
+    <input id="nameInput" type="text" maxlength="14" placeholder="Adhiraj" autocomplete="off" autocapitalize="words">
+
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="startBtn">Start a room</button>
+    </div>
+
+    <div class="divider"><span>or join with a code</span></div>
+    <div class="row">
+      <input id="joinCode" type="text" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters">
+      <button class="btn ghost" id="joinBtn">Join</button>
+    </div>
+    <div id="joinStatus">Make a room and send the link to your person.</div>
+    <p class="tiny">Voice needs the mic. If you would rather not, the game still works and you can text.</p>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="topbar">
+    <div class="pill" id="roomPill"><span class="dot" id="connDot"></span> room <b id="roomCode">----</b></div>
+    <button id="micBtn" title="mute">🎤</button>
+  </div>
+
+  <div id="prox">
+    <div class="cap" id="proxLabel">partner</div>
+    <div class="track"><div id="proxFill"></div></div>
+    <div id="proxDb">-</div>
+    <div id="gainVal">gain -</div>
+  </div>
+
+  <div id="caption"><p id="capTitle"></p><p id="capText"></p></div>
+  <div id="banner"></div>
+  <div id="hint">drag to look around</div>
+
+  <div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
+
+  <div id="chatWrap">
+    <div id="chatLog"></div>
+    <div id="chatBar">
+      <input id="chatInput" type="text" maxlength="120" placeholder="say something" autocomplete="off">
+      <button id="chatSend">➤</button>
+    </div>
+  </div>
+</div>
+
+<div id="loading">waking the bears</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
