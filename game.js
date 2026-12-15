@@ -481,103 +481,170 @@ collide(2.4, 0.55, 0, -9.7);
 })();
 
 /* ================================================================== BEARS
-   Bubu is the brown one. Dudu is the white one. Built from spheres and cylinders. */
+   Bubu is the white one, Dudu is the brown one. Built from spheres and cylinders.
+   The proportions are the whole character: a head about twice the width of the body,
+   dropped straight onto a small round body with no neck, and short stub limbs. */
+const BEAR_PALETTE = {
+  bubu: {                    // the white one, with the black patches
+    fur:      0xf7f4ec,
+    furShade: 0xe9e4d9,      // faint belly
+    ear:      0x1f1714,      // black ears
+    patch:    0x1f1714,      // one black eye patch
+    muzzle:   0xeb9fb2,      // pink muzzle
+    cheek:    null,
+    nose:     0x231a16,
+    shoe:     0x241b18,      // small black shoes
+    bow:      0x1f1714       // black bowtie
+  },
+  dudu: {                    // the same shape, brown all over
+    fur:      0xa5714a,
+    furShade: 0xb8835c,
+    ear:      0x8a5c3b,
+    patch:    null,
+    muzzle:   0xe8d3b4,      // beige cheeks
+    cheek:    0xe8d3b4,
+    nose:     0x2b1d16,
+    shoe:     0x2b211b,      // black shoes
+    bow:      null
+  }
+};
+
+const HEAD_Y = 0.86;         // head centre, local to the body group
+
 function makeBear(opts) {
-  const fur = new THREE.MeshStandardMaterial({ color: opts.fur, roughness: 0.92 });
-  const furDark = new THREE.MeshStandardMaterial({ color: opts.furShade, roughness: 0.95 });
-  const muzzleMat = new THREE.MeshStandardMaterial({ color: opts.muzzle, roughness: 0.95 });
-  const innerEar = new THREE.MeshStandardMaterial({ color: opts.innerEar, roughness: 0.9 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x2b1d16, roughness: 0.35 });
-  const shine = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
-  const cheekMat = new THREE.MeshStandardMaterial({ color: opts.cheek, roughness: 1 });
+  const fur      = new THREE.MeshStandardMaterial({ color: opts.fur, roughness: 0.9 });
+  const furDark  = new THREE.MeshStandardMaterial({ color: opts.furShade, roughness: 0.95 });
+  const muzzleMat= new THREE.MeshStandardMaterial({ color: opts.muzzle, roughness: 0.95 });
+  const earMat   = new THREE.MeshStandardMaterial({ color: opts.ear, roughness: 0.9 });
+  const shoeMat  = new THREE.MeshStandardMaterial({ color: opts.shoe, roughness: 0.5 });
+  const dark     = new THREE.MeshStandardMaterial({ color: opts.nose, roughness: 0.28 });
+  const shine    = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
 
   const root = new THREE.Group();
   const body = new THREE.Group();          // everything that bobs and waddles
   root.add(body);
 
-  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.44, 22, 16), fur);
-  torso.scale.set(1, 0.98, 0.9);
-  torso.position.y = 0.5;
+  // small, round, chubby body
+  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.255, 18, 14), fur);
+  torso.scale.set(1.05, 0.86, 0.98);
+  torso.position.y = 0.31;
   torso.castShadow = true; torso.receiveShadow = true;
   body.add(torso);
 
-  // a slightly darker belly patch
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.3, 18, 14), furDark);
-  belly.scale.set(1, 1.05, 0.5);
-  belly.position.set(0, 0.44, 0.3);
+  // a barely-there belly, just enough to catch the light
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 12), furDark);
+  belly.scale.set(1, 0.92, 0.5);
+  belly.position.set(0, 0.28, 0.16);
   body.add(belly);
 
+  /* the head: nearly twice the body's width, sitting right on the shoulders */
   const head = new THREE.Group();
-  head.position.y = 0.98;
+  head.position.y = HEAD_Y;
   body.add(head);
 
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.38, 22, 16), fur);
-  skull.scale.set(1, 0.96, 0.95);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.46, 24, 18), fur);
+  skull.scale.set(1.02, 0.97, 0.96);
   skull.castShadow = true; skull.receiveShadow = true;
   head.add(skull);
 
-  // ears
-  const earGeo = new THREE.SphereGeometry(0.145, 16, 12);
-  const earL = new THREE.Mesh(earGeo, fur); earL.position.set(-0.27, 0.29, -0.02); earL.castShadow = true;
-  const earR = new THREE.Mesh(earGeo, fur); earR.position.set(0.27, 0.29, -0.02); earR.castShadow = true;
-  const inL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), innerEar); inL.position.set(0, 0.02, 0.09);
-  const inR = inL.clone(); inL.position.x = 0.02; inR.position.set(0, 0.02, 0.09);
-  earL.add(inL); earR.add(inR);
+  // ears: small round balls near the top of the head
+  const earGeo = new THREE.SphereGeometry(0.135, 14, 12);
+  const earL = new THREE.Mesh(earGeo, earMat);
+  earL.position.set(-0.215, 0.375, -0.03); earL.scale.set(1, 1, 0.78); earL.castShadow = true;
+  const earR = new THREE.Mesh(earGeo, earMat);
+  earR.position.set(0.215, 0.375, -0.03); earR.scale.set(1, 1, 0.78); earR.castShadow = true;
   head.add(earL, earR);
 
+  // one dark eye patch, over the bear's left eye
+  if (opts.patch) {
+    const patchMat = new THREE.MeshStandardMaterial({ color: opts.patch, roughness: 0.62 });
+    const patch = new THREE.Mesh(new THREE.SphereGeometry(0.125, 16, 12), patchMat);
+    patch.scale.set(1, 1.12, 0.55);
+    patch.position.set(0.17, 0.082, 0.365);
+    head.add(patch);
+  }
+
   // muzzle
-  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.19, 18, 14), muzzleMat);
-  muzzle.scale.set(1.18, 0.76, 0.74);
-  muzzle.position.set(0, -0.13, 0.29);
+  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.155, 18, 14), muzzleMat);
+  muzzle.scale.set(1.2, 0.85, 0.75);
+  muzzle.position.set(0, -0.10, 0.36);
   head.add(muzzle);
 
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 10), dark);
-  nose.scale.set(1.25, 0.9, 0.9);
-  nose.position.set(0, -0.07, 0.4);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), dark);
+  nose.scale.set(1.2, 0.85, 0.9);
+  nose.position.set(0, -0.035, 0.46);
   head.add(nose);
 
-  // a tiny mouth line under the nose
-  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.011, 6, 12, Math.PI), dark);
-  mouth.position.set(0, -0.185, 0.385);
-  mouth.rotation.set(Math.PI, 0, Math.PI);
-  head.add(mouth);
-
-  // eyes
-  const eyeGeo = new THREE.SphereGeometry(0.056, 14, 12);
-  const eyeL = new THREE.Mesh(eyeGeo, dark); eyeL.position.set(-0.145, 0.105, 0.315);
-  const eyeR = new THREE.Mesh(eyeGeo, dark); eyeR.position.set(0.145, 0.105, 0.315);
-  const hlL = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 8), shine); hlL.position.set(0.018, 0.02, 0.04);
-  const hlR = hlL.clone(); hlR.position.set(0.018, 0.02, 0.04);
+  // eyes: small and dark, no brows
+  const eyeGeo = new THREE.SphereGeometry(0.049, 12, 10);
+  const eyeL = new THREE.Mesh(eyeGeo, dark); eyeL.position.set(-0.17, 0.09, 0.4);
+  const eyeR = new THREE.Mesh(eyeGeo, dark); eyeR.position.set(0.17, 0.09, 0.4);
+  const hlGeo = new THREE.SphereGeometry(0.011, 8, 6);
+  const hlL = new THREE.Mesh(hlGeo, shine); hlL.position.set(0.014, 0.016, 0.038);
+  const hlR = new THREE.Mesh(hlGeo, shine); hlR.position.set(0.014, 0.016, 0.038);
   eyeL.add(hlL); eyeR.add(hlR);
   head.add(eyeL, eyeR);
 
-  // cheeks
-  const cheekGeo = new THREE.SphereGeometry(0.072, 12, 10);
-  const cL = new THREE.Mesh(cheekGeo, cheekMat); cL.position.set(-0.225, -0.075, 0.285); cL.scale.set(0.9, 0.62, 0.3);
-  const cR = new THREE.Mesh(cheekGeo, cheekMat); cR.position.set(0.225, -0.075, 0.285); cR.scale.set(0.9, 0.62, 0.3);
-  head.add(cL, cR);
+  // soft cheeks, only on the brown one
+  if (opts.cheek) {
+    const cheekMat = new THREE.MeshStandardMaterial({ color: opts.cheek, roughness: 1 });
+    const cheekGeo = new THREE.SphereGeometry(0.06, 12, 10);
+    const cL = new THREE.Mesh(cheekGeo, cheekMat);
+    cL.scale.set(1, 0.9, 0.5); cL.position.set(-0.25, -0.05, 0.335);
+    const cR = new THREE.Mesh(cheekGeo, cheekMat);
+    cR.scale.set(1, 0.9, 0.5); cR.position.set(0.25, -0.05, 0.335);
+    head.add(cL, cR);
+  }
 
-  // arms
-  const armGeo = new THREE.SphereGeometry(0.135, 14, 12);
-  const armL = new THREE.Mesh(armGeo, fur); armL.position.set(-0.44, 0.56, 0.03); armL.scale.set(0.85, 1.15, 0.85);
-  const armR = new THREE.Mesh(armGeo, fur); armR.position.set(0.44, 0.56, 0.03); armR.scale.set(0.85, 1.15, 0.85);
-  armL.castShadow = armR.castShadow = true;
+  // bowtie, tucked under the chin
+  if (opts.bow) {
+    const bowMat = new THREE.MeshStandardMaterial({ color: opts.bow, roughness: 0.45 });
+    const bow = new THREE.Group();
+    const wingGeo = new THREE.SphereGeometry(0.055, 12, 10);
+    const wL = new THREE.Mesh(wingGeo, bowMat); wL.scale.set(1.55, 1, 0.5); wL.position.set(-0.062, 0, 0);
+    const wR = new THREE.Mesh(wingGeo, bowMat); wR.scale.set(1.55, 1, 0.5); wR.position.set(0.062, 0, 0);
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), bowMat);
+    knot.scale.set(1, 1, 0.8); knot.position.set(0, 0, 0.012);
+    bow.add(wL, wR, knot);
+    bow.position.set(0, 0.445, 0.2);
+    bow.rotation.x = -0.22;
+    body.add(bow);
+  }
+
+  // arms: short stubs hanging at the sides
+  const armGeo = new THREE.SphereGeometry(0.088, 12, 10);
+  const armL = new THREE.Group(); armL.position.set(-0.285, 0, 0.03);
+  const armLm = new THREE.Mesh(armGeo, fur);
+  armLm.position.set(0, 0.35, 0); armLm.scale.set(0.95, 1.4, 0.95); armLm.castShadow = true;
+  armL.add(armLm);
+  const armR = new THREE.Group(); armR.position.set(0.285, 0, 0.03);
+  const armRm = new THREE.Mesh(armGeo, fur);
+  armRm.position.set(0, 0.35, 0); armRm.scale.set(0.95, 1.4, 0.95); armRm.castShadow = true;
+  armR.add(armRm);
   body.add(armL, armR);
 
-  // legs
-  const legGeo = new THREE.SphereGeometry(0.135, 14, 12);
-  const legL = new THREE.Mesh(legGeo, fur); legL.position.set(-0.19, 0.14, 0.03); legL.scale.set(0.95, 1.05, 1.1);
-  const legR = new THREE.Mesh(legGeo, fur); legR.position.set(0.19, 0.14, 0.03); legR.scale.set(0.95, 1.05, 1.1);
-  legL.castShadow = legR.castShadow = true;
+  // legs and the small shoes
+  const legGeo = new THREE.SphereGeometry(0.09, 12, 10);
+  const shoeGeo = new THREE.SphereGeometry(0.1, 12, 10);
+  const legL = new THREE.Group(); legL.position.set(-0.16, 0, 0.03);
+  const legLm = new THREE.Mesh(legGeo, fur); legLm.position.set(0, 0.09, 0); legLm.castShadow = true;
+  const shoeL = new THREE.Mesh(shoeGeo, shoeMat);
+  shoeL.scale.set(1.05, 0.62, 1.35); shoeL.position.set(0, 0.055, 0.03); shoeL.castShadow = true;
+  legL.add(legLm, shoeL);
+  const legR = new THREE.Group(); legR.position.set(0.16, 0, 0.03);
+  const legRm = new THREE.Mesh(legGeo, fur); legRm.position.set(0, 0.09, 0); legRm.castShadow = true;
+  const shoeR = new THREE.Mesh(shoeGeo, shoeMat);
+  shoeR.scale.set(1.05, 0.62, 1.35); shoeR.position.set(0, 0.055, 0.03); shoeR.castShadow = true;
+  legR.add(legRm, shoeR);
   body.add(legL, legR);
 
   // tail
-  const tail = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), fur);
-  tail.position.set(0, 0.42, -0.38);
+  const tail = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), fur);
+  tail.position.set(0, 0.31, -0.24);
   body.add(tail);
 
   root.scale.setScalar(0.82);
-  return { root, body, head, earL, earR, armL, armR, legL, legR, eyeL, eyeR };
+  return { root, body, head, headY: HEAD_Y, earL, earR, armL, armR, legL, legR, eyeL, eyeR };
 }
 
 /* name tag above the bear, drawn into a canvas */
@@ -656,9 +723,7 @@ function makeBubble() {
 /* a player is: a bear, a tag, a bubble, a position and a walk cycle */
 function makePlayer(kind, name) {
   const isBubu = kind === 'bubu';
-  const bear = makeBear(isBubu
-    ? { fur: 0xa5714a, furShade: 0xc08a5e, muzzle: 0xf0dcc0, innerEar: 0x8a5a3a, cheek: 0xdb8a72 }
-    : { fur: 0xf6f1e6, furShade: 0xe4dccd, muzzle: 0xfbf6ec, innerEar: 0xe7b7a8, cheek: 0xf0b7ab });
+  const bear = makeBear(isBubu ? BEAR_PALETTE.bubu : BEAR_PALETTE.dudu);
   const group = new THREE.Group();
   group.add(bear.root);
   const tag = makeTag(name, isBubu ? '#7d5335' : '#8a7768');
@@ -851,7 +916,7 @@ function animateBear(p, dt, t) {
   b.body.rotation.x = moving ? 0.07 : 0;
   b.head.rotation.z = -waddle * 0.5;
   b.head.rotation.x = moving ? -0.05 : Math.sin(t * 1.3) * 0.02;
-  b.head.position.y = 0.98 + (moving ? Math.sin(p.walkPhase * 2) * 0.012 : 0);
+  b.head.position.y = b.headY + (moving ? Math.sin(p.walkPhase * 2) * 0.012 : 0);
   if (moving) {
     b.legL.position.z = 0.03 + Math.sin(p.walkPhase) * 0.12;
     b.legR.position.z = 0.03 - Math.sin(p.walkPhase) * 0.12;
@@ -1455,6 +1520,7 @@ window.GAME = {
   putOther(x, z) { if (!other) return; other.target.set(x, 0, z); other.pos.set(x, 0, z); other.group.position.copy(other.pos); },
   face(ry) { if (me) { me.ry = ry; me.group.rotation.y = ry; } },
   setCam(yaw, pitch) { cam.yaw = yaw; cam.pitch = pitch; cam.manualUntil = performance.now() + 99999; },
+  zoom(d) { cam.dist = d; cam.curDist = d; cam.manualUntil = performance.now() + 99999; },
   gain() { return +proximityGain().toFixed(4); },
   gainAt(d) { return +distanceGain(d).toFixed(4); },
   wallBlocked() { return me && other ? segmentHitsWall(me.pos.x, me.pos.z, other.pos.x, other.pos.z, 0.05) : null; },
